@@ -18,6 +18,8 @@ const ROOT = path.join(__dirname, '..');
 const HTTP_PORT = Number(process.env.PORT_HTTP || 8765);
 const CDP_PORT = Number(process.env.PORT_CDP || 9333);
 const CHROME = process.env.CHROME || 'google-chrome';
+/* ADRES=https://... pomija lokalny serwer i sprawdza wersję online */
+const ADRES = process.env.ADRES || '';
 
 const wyniki = [];
 function ok(nazwa, warunek, szczegol) {
@@ -89,7 +91,7 @@ function klientCdp(ws) {
 }
 
 async function main() {
-  const serwer = spawn('python3', ['-m', 'http.server', String(HTTP_PORT), '--bind', '127.0.0.1'], {
+  const serwer = ADRES ? null : spawn('python3', ['-m', 'http.server', String(HTTP_PORT), '--bind', '127.0.0.1'], {
     cwd: ROOT, stdio: 'ignore'
   });
   const chrome = spawn(CHROME, [
@@ -100,7 +102,7 @@ async function main() {
 
   const sprzatanie = () => {
     try { chrome.kill('SIGKILL'); } catch (e) { /* ignoruj */ }
-    try { serwer.kill('SIGKILL'); } catch (e) { /* ignoruj */ }
+    try { if (serwer) serwer.kill('SIGKILL'); } catch (e) { /* ignoruj */ }
   };
   process.on('exit', sprzatanie);
 
@@ -131,7 +133,7 @@ async function main() {
     await cdp.send('Page.enable');
     await cdp.send('Network.enable');
 
-    const adres = 'http://127.0.0.1:' + HTTP_PORT + '/';
+    const adres = ADRES || ('http://127.0.0.1:' + HTTP_PORT + '/');
 
     async function ev(expr) {
       const r = await cdp.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
@@ -291,7 +293,8 @@ async function main() {
     ok('biblioteka: brak poziomego przewijania przy 360 px', m.scroll <= m.client, JSON.stringify(m));
 
     console.log('\nZależności i konsola');
-    const obce = requesty.filter((u) => u.indexOf('http://127.0.0.1:' + HTTP_PORT) !== 0 && u.indexOf('data:') !== 0 && u.indexOf('about:') !== 0);
+    const baza = adres.replace(/\/$/, '');
+    const obce = requesty.filter((u) => u.indexOf(baza) !== 0 && u.indexOf('data:') !== 0 && u.indexOf('about:') !== 0);
     ok('zero requestów poza własną domeną', obce.length === 0, obce.slice(0, 5).join(', '));
     ok('zero błędów w konsoli', bledy.length === 0, bledy.slice(0, 5).join(' | '));
 
