@@ -15,6 +15,11 @@
 .skip:focus { left: 0; }
 
 .muted { color: var(--muted); }
+
+/* linki w tekście muszą być rozpoznawalne bez koloru (kontrast do otoczenia) */
+.card p a, .card li a, .note a, .hint a, .page a, .empty a {
+  text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+}
 .note {
   margin: 18px 0 0;
   padding: 12px 14px;
