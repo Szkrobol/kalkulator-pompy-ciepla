@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Kalkulator pompy ciepła">
+  <rect width="32" height="32" rx="8" fill="#0b0f14"/>
+  <path d="M16 6v14" stroke="#4f8cff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="16" cy="23" r="4.5" fill="#7ee787"/>
+  <path d="M10 10h4M18 10h4M10 15h4M18 15h4" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+</svg>

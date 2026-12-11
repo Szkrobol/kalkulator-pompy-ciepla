@@ -3,44 +3,336 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kalkulator pompy ciepła</title>
-<meta name="description" content="Dobór mocy, koszt kWh, oszczędność vs gaz i węgiel, ROI i gotowy PDF dla klienta.">
+<title>Kalkulator pompy ciepła: dobór mocy, koszty i zwrot</title>
+<meta name="description" content="Policz zapotrzebowanie budynku, dobierz moc pompy ciepła i porównaj koszt ogrzewania z gazem, węglem, olejem i prądem. Raport PDF dla klienta. Działa w przeglądarce, bez konta.">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f14">
+<meta name="author" content="Tymoteusz Szkrobol">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
-<main class="wrap">
-  <header class="hero">
-    <div class="brand"><span class="mark">TS</span> Szkrobol · projekt</div>
-    <h1>Kalkulator pompy ciepła</h1>
-    <p class="lead">Dobór mocy, koszt kWh, oszczędność vs gaz i węgiel, ROI i gotowy PDF dla klienta.</p>
-    <div class="badges">
-      <span class="badge wip">w budowie</span>
-      <span class="badge">bez zależności od Base44</span>
-      <span class="badge">GitHub Pages</span>
-      <span class="badge">MIT</span>
-    </div>
-  </header>
+<a class="skip" href="#main">Przejdź do treści</a>
 
-  <section class="card">
-    <h2>Co tu będzie</h2>
-    <p>To jest szkielet repozytorium. Aplikacja powstaje w sesji-orchestratorze, zgodnie z briefem i kryteriami akceptacji.</p>
-    <h3>Dokumenty</h3>
-    <ul>
-      <li><a href="https://github.com/Szkrobol/kalkulator-pompy-ciepla/blob/main/BRIEF.md">BRIEF.md</a> — zakres, ekrany, kryteria akceptacji</li>
-      <li><a href="https://github.com/Szkrobol/kalkulator-pompy-ciepla/blob/main/README.md">README.md</a> — jak uruchomić i wdrożyć</li>
-      <li><a href="https://github.com/Szkrobol/kalkulator-pompy-ciepla/issues/1">Issue #1</a> — zadanie orchestratora</li>
-    </ul>
-    <div class="btn-row">
-      <a class="btn primary" href="https://github.com/Szkrobol/kalkulator-pompy-ciepla">Repozytorium</a>
-      <a class="btn" href="https://github.com/Szkrobol/kalkulator-pompy-ciepla/blob/main/BRIEF.md">Brief</a>
+<header class="topbar no-print">
+  <div class="topbar-in">
+    <a class="brand" href="#start" data-nav="start">
+      <span class="mark">TS</span>
+      <span>Kalkulator pompy ciepła</span>
+    </a>
+    <nav class="tabs" aria-label="Widoki">
+      <button type="button" class="tab" data-nav="wizard">Kalkulacja</button>
+      <button type="button" class="tab" data-nav="results">Wyniki</button>
+      <button type="button" class="tab" data-nav="report">Raport</button>
+      <button type="button" class="tab" data-nav="library">Biblioteka<span class="pill" id="lib-count" hidden>0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- ============ START ============ -->
+  <section id="view-start" class="view" aria-labelledby="h-start">
+    <header class="hero">
+      <h1 id="h-start">Ile będzie kosztować ogrzewanie po założeniu pompy ciepła?</h1>
+      <p class="lead">Wpisz dane budynku. Dostaniesz dobór mocy, koszt roczny w porównaniu z gazem, węglem, olejem i prądem, okres zwrotu oraz gotowy raport PDF do wręczenia klientowi.</p>
+      <div class="badges">
+        <span class="badge ok">bez konta i logowania</span>
+        <span class="badge">działa offline</span>
+        <span class="badge">dane zostają w przeglądarce</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" data-nav="wizard">Zacznij kalkulację</button>
+        <button type="button" class="btn" data-nav="library">Zapisane budynki</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <h2>Albo zobacz na gotowym przykładzie</h2>
+      <p class="muted">Trzy budynki policzone ręcznie w <a href="https://github.com/Szkrobol/kalkulator-pompy-ciepla/blob/main/tests/przypadki.md">tests/przypadki.md</a>. Wynik w aplikacji musi się zgadzać co do złotówki.</p>
+      <div class="grid" id="przyklady">
+        <button type="button" class="przyklad" data-przyklad="A">
+          <strong>Dom 120 m² z 1985</strong>
+          <span>grzejniki, pompa powietrzna, ogrzewanie gazowe</span>
+        </button>
+        <button type="button" class="przyklad" data-przyklad="B">
+          <strong>Dom 150 m² z 2015</strong>
+          <span>podłogówka, pompa gruntowa, ogrzewanie gazowe</span>
+        </button>
+        <button type="button" class="przyklad" data-przyklad="C">
+          <strong>Mieszkanie 60 m² z 2010</strong>
+          <span>grzejniki, pompa powietrzna, grzejniki elektryczne</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Jak to liczy</h2>
+      <ol class="howto">
+        <li><strong>Zapotrzebowanie</strong> ze wskaźnika W/m² dla epoki budowy i strefy klimatycznej, przeliczone na kWh przez stopniodni. Możesz wpisać własne OZC z audytu.</li>
+        <li><strong>Moc pompy</strong> to zapotrzebowanie na ciepło plus ciepła woda plus margines, zaokrąglone do typowej wielkości. Ostrzegamy, gdy pompa jest przewymiarowana.</li>
+        <li><strong>Sprawność roczna</strong> zależy od źródła dolnego (powietrze lub grunt) i temperatury zasilania instalacji.</li>
+        <li><strong>Koszty</strong> liczone z Twoich cen energii, z porównaniem do obecnego źródła i prostym okresem zwrotu.</li>
+      </ol>
+      <p class="note">Kalkulacja jest szacunkowa. Nie zastępuje audytu OZC ani projektu instalacji.</p>
     </div>
   </section>
 
-  <footer>
-    <span>Tymoteusz Szkrobol · 11.12.2026</span>
-    <span>Działa bez Base44: statyczny hosting, zero encji i backendów.</span>
-  </footer>
+  <!-- ============ KREATOR ============ -->
+  <section id="view-wizard" class="view" hidden aria-labelledby="h-wizard">
+    <h1 id="h-wizard" class="h2">Dane budynku</h1>
+    <ol class="steps" id="steps">
+      <li data-step="1" class="active"><span>1</span> Budynek</li>
+      <li data-step="2"><span>2</span> Ciepło</li>
+      <li data-step="3"><span>3</span> Pompa</li>
+      <li data-step="4"><span>4</span> Koszty</li>
+    </ol>
+
+    <form id="form" class="card" novalidate>
+      <!-- krok 1 -->
+      <fieldset class="step" data-step="1">
+        <legend>Budynek</legend>
+        <div class="field">
+          <label for="f-nazwa">Nazwa budynku</label>
+          <input type="text" id="f-nazwa" name="nazwa" value="Budowa 1" autocomplete="off" maxlength="80">
+          <p class="hint">Do biblioteki i na nagłówek raportu.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="f-powierzchnia">Powierzchnia ogrzewana (m²)</label>
+            <input type="text" id="f-powierzchnia" name="powierzchnia" inputmode="decimal" value="120" autocomplete="off">
+            <p class="hint">Suma powierzchni pomieszczeń ogrzewanych, nie działka.</p>
+          </div>
+          <div class="field">
+            <label for="f-rok">Rok budowy</label>
+            <input type="text" id="f-rok" name="rokBudowy" inputmode="numeric" value="1985" autocomplete="off">
+            <p class="hint">Epoka dobierze się sama, możesz ją zmienić niżej.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-epoka">Izolacja (epoka budowy)</label>
+          <select id="f-epoka" name="epokaId"></select>
+          <p class="hint" id="epoka-hint"></p>
+        </div>
+        <fieldset class="inline">
+          <legend>Rodzaj instalacji grzewczej</legend>
+          <label class="choice"><input type="radio" name="instalacjaId" value="grzejniki" checked> <span>Grzejniki</span></label>
+          <label class="choice"><input type="radio" name="instalacjaId" value="podlogowka"> <span>Ogrzewanie podłogowe</span></label>
+        </fieldset>
+        <p class="hint" id="instalacja-hint"></p>
+      </fieldset>
+
+      <!-- krok 2 -->
+      <fieldset class="step" data-step="2" hidden>
+        <legend>Lokalizacja i ciepło</legend>
+        <div class="field">
+          <label for="f-strefa">Strefa klimatyczna</label>
+          <select id="f-strefa" name="strefaId"></select>
+          <p class="hint" id="strefa-hint"></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="f-te">Temperatura projektowa (°C)</label>
+            <input type="text" id="f-te" name="temperaturaProjektowa" inputmode="decimal" autocomplete="off">
+            <p class="hint">Najzimniejsza temperatura, na jaką projektuje się instalację. Podstawia się ze strefy.</p>
+          </div>
+          <div class="field">
+            <label for="f-osoby">Liczba osób w budynku</label>
+            <input type="text" id="f-osoby" name="osoby" inputmode="numeric" value="4" autocomplete="off">
+            <p class="hint">Do ciepłej wody: 600 kWh na osobę rocznie.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-ozc">Roczne zapotrzebowanie na ogrzewanie z audytu OZC (kWh/rok)</label>
+          <input type="text" id="f-ozc" name="ozcReczne" inputmode="numeric" placeholder="opcjonalnie, zostaw puste" autocomplete="off">
+          <p class="hint">Jeśli masz audyt, wpisz wartość. Zastąpi wyliczenie wskaźnikowe. Moc i tak liczona jest z tabeli epok.</p>
+        </div>
+      </fieldset>
+
+      <!-- krok 3 -->
+      <fieldset class="step" data-step="3" hidden>
+        <legend>Pompa ciepła</legend>
+        <fieldset class="inline">
+          <legend>Dolne źródło</legend>
+          <label class="choice"><input type="radio" name="zrodloDolne" value="powietrze" checked> <span>Powietrze</span></label>
+          <label class="choice"><input type="radio" name="zrodloDolne" value="grunt"> <span>Grunt (odwierty)</span></label>
+        </fieldset>
+        <p class="hint">Pompa powietrzna: tańsza inwestycja, niższa sprawność zimą. Gruntowa: droższa, wyższa i stabilna sprawność.</p>
+        <div class="row">
+          <div class="field">
+            <label for="f-zasilanie">Temperatura zasilania instalacji (°C)</label>
+            <input type="text" id="f-zasilanie" name="temperaturaZasilania" inputmode="decimal" value="55" autocomplete="off">
+            <p class="hint">35 °C dla podłogówki, 55 °C dla grzejników. Każde 10 °C mniej to wyraźnie lepsza sprawność.</p>
+          </div>
+          <div class="field">
+            <label for="f-scop-podglad">Sprawność roczna (SCOP)</label>
+            <output id="f-scop-podglad" class="output" for="f-zasilanie">—</output>
+            <p class="hint">Ile kWh ciepła daje 1 kWh prądu. Wyliczane z tabeli.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- krok 4 -->
+      <fieldset class="step" data-step="4" hidden>
+        <legend>Koszty</legend>
+        <fieldset class="inline">
+          <legend>Taryfa prądu</legend>
+          <label class="choice"><input type="radio" name="taryfa" value="G11" checked> <span>G11 (jedna strefa)</span></label>
+          <label class="choice"><input type="radio" name="taryfa" value="G12"> <span>G12 (dzień i noc)</span></label>
+        </fieldset>
+        <div class="row">
+          <div class="field">
+            <label for="f-cena">Cena prądu (zł/kWh brutto)</label>
+            <input type="text" id="f-cena" name="cenaEnergii" inputmode="decimal" value="1.00" autocomplete="off">
+            <p class="hint">Z faktury, razem z opłatami stałymi przeliczonymi na kWh.</p>
+          </div>
+          <div class="field" id="pole-tania" hidden>
+            <label for="f-cena-taniej">Cena w taniej strefie (zł/kWh)</label>
+            <input type="text" id="f-cena-taniej" name="cenaTaniej" inputmode="decimal" value="0.55" autocomplete="off">
+            <p class="hint">Stawka nocna z Twojej taryfy G12.</p>
+          </div>
+          <div class="field" id="pole-udzial" hidden>
+            <label for="f-udzial">Udział zużycia w taniej strefie (%)</label>
+            <input type="text" id="f-udzial" name="udzialTaniej" inputmode="numeric" value="60" autocomplete="off">
+            <p class="hint">Pompa grzeje głównie nocą, realnie 50-70%.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-obecne">Czym budynek jest ogrzewany teraz</label>
+          <select id="f-obecne" name="obecneZrodloId"></select>
+          <p class="hint">Do tego źródła liczymy oszczędność i okres zwrotu.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="f-inwestycja">Koszt inwestycji brutto (zł)</label>
+            <input type="text" id="f-inwestycja" name="kosztInwestycji" inputmode="numeric" value="45000" autocomplete="off">
+            <p class="hint">Kwota z oferty instalatora: pompa, montaż, instalacja.</p>
+          </div>
+          <div class="field">
+            <label for="f-dotacja">Dotacja (zł)</label>
+            <input type="text" id="f-dotacja" name="dotacja" inputmode="numeric" value="0" autocomplete="off">
+            <p class="hint">Twoja kwota. Aplikacja nie wylicza dotacji z programów.</p>
+          </div>
+        </div>
+        <p class="note">Ceny paliw są przykładowe i edytowalne w <code>data/wskazniki.json</code>. Do rozmowy z klientem wpisz jego stawki.</p>
+      </fieldset>
+
+      <p class="error" id="form-error" role="alert" hidden></p>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="btn-prev" hidden>Wstecz</button>
+        <button type="button" class="btn primary" id="btn-next">Dalej</button>
+        <button type="submit" class="btn primary" id="btn-oblicz" hidden>Oblicz</button>
+      </div>
+    </form>
+
+    <aside class="live" aria-live="polite" id="live">
+      <span class="live-item"><span class="live-label">Zapotrzebowanie</span> <strong id="live-kwh">—</strong></span>
+      <span class="live-item"><span class="live-label">Moc pompy</span> <strong id="live-moc">—</strong></span>
+      <span class="live-item"><span class="live-label">SCOP</span> <strong id="live-scop">—</strong></span>
+    </aside>
+  </section>
+
+  <!-- ============ WYNIKI ============ -->
+  <section id="view-results" class="view" hidden aria-labelledby="h-results">
+    <div class="view-head">
+      <div>
+        <h1 id="h-results" class="h2">Wynik</h1>
+        <p class="muted" id="res-subtitle">—</p>
+      </div>
+      <div class="btn-row tight no-print">
+        <button type="button" class="btn" data-nav="wizard">Zmień dane</button>
+        <button type="button" class="btn" id="btn-zapisz">Zapisz w bibliotece</button>
+        <button type="button" class="btn" id="btn-json">Eksport JSON</button>
+        <button type="button" class="btn primary" data-nav="report">Raport PDF</button>
+      </div>
+    </div>
+
+    <div id="res-warn" class="warns"></div>
+
+    <div class="kpi" id="res-kpi"></div>
+
+    <div class="card">
+      <h2>Koszt ogrzewania w ciągu roku</h2>
+      <ul class="chart" id="res-chart"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Porównanie źródeł</h2>
+      <div class="table-wrap">
+        <table id="res-table">
+          <caption class="sr-only">Roczny koszt ogrzewania i emisja CO2 według źródła</caption>
+          <thead>
+            <tr>
+              <th scope="col">Źródło</th>
+              <th scope="col">Sprawność</th>
+              <th scope="col">Koszt roczny</th>
+              <th scope="col">CO2 rocznie</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="res-table-note"></p>
+    </div>
+
+    <div class="card">
+      <h2>Zwrot inwestycji</h2>
+      <div class="grid" id="res-zwrot"></div>
+    </div>
+
+    <div class="card">
+      <h2>Założenia</h2>
+      <ul class="zalozenia" id="res-zalozenia"></ul>
+      <p class="note">Kalkulacja szacunkowa. Nie zastępuje audytu OZC ani projektu instalacji. Wynik zależy od cen energii i od tego, jak budynek jest naprawdę ocieplony.</p>
+    </div>
+  </section>
+
+  <!-- ============ RAPORT ============ -->
+  <section id="view-report" class="view" hidden aria-labelledby="h-report">
+    <div class="view-head no-print">
+      <div>
+        <h1 id="h-report" class="h2">Raport dla klienta</h1>
+        <p class="muted">Dwie strony A4. Kliknij „Pobierz PDF” i w oknie druku wybierz „Zapisz jako PDF”.</p>
+      </div>
+      <div class="btn-row tight">
+        <button type="button" class="btn" data-nav="results">Wróć do wyników</button>
+        <button type="button" class="btn" id="btn-json-2">Eksport JSON</button>
+        <button type="button" class="btn primary" id="btn-print">Pobierz PDF</button>
+      </div>
+    </div>
+    <div id="report-root" class="report"></div>
+  </section>
+
+  <!-- ============ BIBLIOTEKA ============ -->
+  <section id="view-library" class="view" hidden aria-labelledby="h-library">
+    <div class="view-head">
+      <div>
+        <h1 id="h-library" class="h2">Zapisane budynki</h1>
+        <p class="muted">Zapisują się w tej przeglądarce. Nic nie wychodzi na serwer.</p>
+      </div>
+      <div class="btn-row tight no-print">
+        <button type="button" class="btn" id="btn-import">Wczytaj plik JSON</button>
+        <button type="button" class="btn" id="btn-export-all">Eksport wszystkich</button>
+        <button type="button" class="btn primary" data-nav="wizard">Nowy budynek</button>
+      </div>
+    </div>
+    <input type="file" id="file-import" accept="application/json,.json" class="sr-only" aria-label="Plik JSON z budynkami">
+    <div id="lib-list" class="lib"></div>
+  </section>
+
 </main>
+
+<footer class="no-print">
+  <span>Tymoteusz Szkrobol · <span id="rok">2026</span> · licencja MIT</span>
+  <span><a href="https://github.com/Szkrobol/kalkulator-pompy-ciepla">Kod na GitHubie</a> · bez zależności od Base44</span>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/calc.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/report.js"></script>
 </body>
 </html>
