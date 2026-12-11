@@ -294,7 +294,8 @@ async function main() {
 
     console.log('\nZależności i konsola');
     const baza = adres.replace(/\/$/, '');
-    const obce = requesty.filter((u) => u.indexOf(baza) !== 0 && u.indexOf('data:') !== 0 && u.indexOf('about:') !== 0);
+    /* pomijamy schematy, których aplikacja nie kontroluje: rozszerzenia przeglądarki, data:, about: */
+    const obce = requesty.filter((u) => /^https?:/i.test(u) && u.indexOf(baza) !== 0);
     ok('zero requestów poza własną domeną', obce.length === 0, obce.slice(0, 5).join(', '));
     ok('zero błędów w konsoli', bledy.length === 0, bledy.slice(0, 5).join(' | '));
 
