@@ -172,6 +172,8 @@ async function main() {
     await cdp.send('Page.navigate', { url: adres });
     await czekajNa("document.querySelector('#live-kwh') && document.querySelector('#live-kwh').textContent !== '—'", 'dane wskaźników i podgląd na żywo');
     ok('strona startowa wczytuje dane wskaźników', true);
+    /* czysty start: przegląd nie może zależeć od tego, co zostało w localStorage */
+    await ev('localStorage.clear()');
 
     await ustawEkran(360, 800, true);
     await czekaj(150);
