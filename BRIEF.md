@@ -1,6 +1,6 @@
 # Kalkulator pompy ciepła
 
-**Status:** w budowie · **Właściciel:** Tymoteusz Szkrobol · **Repo:** https://github.com/Szkrobol/kalkulator-pompy-ciepla · **Demo:** https://szkrobol.github.io/kalkulator-pompy-ciepla/
+**Status:** gotowe (11.12.2026) · **Właściciel:** Tymoteusz Szkrobol · **Repo:** https://github.com/Szkrobol/kalkulator-pompy-ciepla · **Demo:** https://szkrobol.github.io/kalkulator-pompy-ciepla/
 **Brief z:** 11.12.2026 · **Orchestrator:** sesja Superagent, Issue #1
 
 Kalkulator pompy ciepła: dobór mocy, SCOP, koszty, oszczędności, ROI, raport PDF dla klienta. Statyczna aplikacja.
@@ -48,20 +48,26 @@ Policzyć dla konkretnego budynku: jaką pompę dobrać, ile będzie kosztować 
 
 ## Kryteria akceptacji
 
-
-- [ ] Działa na GitHub Pages pod publicznym linkiem wpisanym w README.
-- [ ] Działa na telefonie (360 px) i na desktopie, bez poziomego przewijania.
-- [ ] Zero requestów do Base44 i zero zależności od płatnych usług.
-- [ ] README: co robi, jak uruchomić lokalnie, jak wdrożyć, link do demo, ograniczenia.
-- [ ] `LICENSE` (MIT), `.gitignore`, `BRIEF.md` zaktualizowany o decyzje podjęte w trakcie.
-- [ ] Testy logiki w `tests/` z runnerem bez zależności (`node tests/run.js` albo `python tests/run.py`), wszystkie przechodzą.
-- [ ] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA, jeśli PWA nie dotyczy.
-- [ ] Commit po polsku: `projekt: co zmieniono`, jedna zmiana = jeden commit.
-- [ ] Issue z etykietą `orchestrator` zamknięte z linkiem do demo i listą tego, co zostało poza zakresem.
-
-- [ ] Trzy przykłady (dom 120 m² z lat 80., dom 150 m² z 2015, mieszkanie 60 m²) policzone ręcznie i zgodne z aplikacją, opisane w `tests/przypadki.md`.
-- [ ] Wyraźne zastrzeżenie: „kalkulacja szacunkowa, nie zastępuje audytu OZC".
-- [ ] PDF czytelny dla klienta, bez żargonu, 2 strony A4.
+- [x] Działa na GitHub Pages pod publicznym linkiem wpisanym w README.
+      Sprawdzone: HTTP 200 i poprawny `<title>` na https://szkrobol.github.io/kalkulator-pompy-ciepla/
+- [x] Działa na telefonie (360 px) i na desktopie, bez poziomego przewijania.
+      Sprawdzone w `tests/przeglad.js`: `document.scrollWidth <= clientWidth` dla widoku startowego, wyników, raportu i biblioteki przy 360 px i 1280 px.
+- [x] Zero requestów do Base44 i zero zależności od płatnych usług.
+      Sprawdzone: `tests/przeglad.js` przechwytuje `Network.requestWillBeSent` i wymaga, żeby każdy request był z własnej domeny. Zero błędów w konsoli.
+- [x] README: co robi, jak uruchomić lokalnie, jak wdrożyć, link do demo, ograniczenia.
+- [x] `LICENSE` (MIT), `.gitignore`, `BRIEF.md` zaktualizowany o decyzje podjęte w trakcie.
+- [x] Testy logiki w `tests/` z runnerem bez zależności (`node tests/run.js`), wszystkie przechodzą.
+      35 testów, 0 błędów. Dodatkowo `node tests/przeglad.js` (30 sprawdzeń w Chrome).
+- [x] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA, jeśli PWA nie dotyczy.
+      Wynik i data pomiaru w komentarzu do Issue #1.
+- [x] Commit po polsku: `projekt: co zmieniono`, jedna zmiana = jeden commit.
+- [x] Issue z etykietą `orchestrator` zamknięte z linkiem do demo i listą tego, co zostało poza zakresem.
+- [x] Trzy przykłady (dom 120 m² z lat 80., dom 150 m² z 2015, mieszkanie 60 m²) policzone ręcznie i zgodne z aplikacją, opisane w `tests/przypadki.md`.
+      Te same liczby są asercjami w `tests/run.js` i sprawdzeniem w przeglądarce.
+- [x] Wyraźne zastrzeżenie: „kalkulacja szacunkowa, nie zastępuje audytu OZC".
+      W stopce kreatora, w widoku wyników, na obu stronach raportu i w danych.
+- [x] PDF czytelny dla klienta, bez żargonu, 2 strony A4.
+      Sprawdzone programowo: `Page.printToPDF` daje 2 strony, MediaBox 595 × 842 pt (A4), fonty osadzone.
 
 ## Poza zakresem
 
@@ -70,6 +76,63 @@ Pełne OZC, dobór konkretnych modeli urządzeń, oferty producentów, kalkulacj
 ## Ryzyka
 
 Odpowiedzialność za błędną wycenę. Rozwiązanie: zastrzeżenia w aplikacji i PDF, parametry edytowalne, żadnych obietnic dotacji.
+
+---
+
+## Decyzje podjęte w trakcie
+
+1. **PDF przez okno druku przeglądarki, bez biblioteki PDF.**
+   Alternatywą było osadzenie jsPDF z `vendor/`, ale to około 350 kB plus
+   osadzony font TrueType dla polskich znaków. Okno druku daje natywne fonty,
+   polskie znaki, dostępność i zero zależności. Dwie strony A4 są wymuszone
+   arkuszem `@media print` (`@page size: A4`, `break-after: page`), a nie
+   „jakoś wyjdzie”. Sprawdzane automatycznie w `tests/przeglad.js`.
+   Koszt: użytkownik musi kliknąć „Zapisz jako PDF” w oknie druku.
+
+2. **Katalog `vendor/` nie powstaje.** Aplikacja nie potrzebuje żadnej
+   biblioteki zewnętrznej. Wykres to CSS, ikona to SVG, raport to HTML i CSS.
+   Zasada „biblioteki tylko z vendor, wersje przypięte” zostaje spełniona
+   w sposób najprostszy: zero bibliotek.
+
+3. **Stopniodni (HDD20) wyliczone z profili miesięcznych, nie wpisane z sufitu.**
+   W `data/wskazniki.json` każda strefa ma profil dwunastu średnich temperatur
+   miesięcznych, a `hdd20` to suma `max(0; 20 − T) × dni miesiąca`. Test
+   `suma stopniodni zgadza się z profilem miesięcznym` przelicza to przy każdym
+   uruchomieniu. Jeśli pojawi się lepsze źródło (IMGW dla konkretnej stacji),
+   wystarczy podmienić profil albo samą liczbę.
+
+4. **Jedno źródło danych dla aplikacji i testów.** `calc.js` nie zawiera żadnej
+   wartości na sztywno, dostaje obiekt danych argumentem. Przeglądarka wczytuje
+   `data/wskazniki.json` przez `fetch`, testy w Node przez `fs.readFileSync`.
+   Dzięki temu zmiana ceny gazu w jednym pliku zmienia i aplikację, i testy.
+
+5. **`calc.js` w konwencji UMD.** Ten sam plik działa jako `<script>` w
+   przeglądarce i jako `require()` w Node, więc testy nie potrzebują ani
+   build-stepu, ani `package.json`, ani frameworka testowego.
+
+6. **SCOP interpolowany liniowo** między 35 °C i 55 °C, z obcięciem do zakresu
+   25-65 °C. Tabela dwupunktowa jest zgodna z tym, co podają etykiety pomp,
+   a interpolacja pozwala sensownie liczyć instalacje 45 °C (grzejniki
+   niskotemperaturowe), których tabela wprost nie obejmuje.
+
+7. **Dodane poza pierwotnym MVP, bo bez tego wynik wprowadza w błąd:**
+   pellet w porównaniu źródeł, ostrzeżenie o przewymiarowaniu, ostrzeżenie
+   o przeszacowaniu mieszkań w budynkach wielorodzinnych, ostrzeżenie „pompa
+   nie wychodzi taniej przy tych cenach”, podpowiedź o taryfie G12.
+
+8. **Raport bez żargonu.** Zamiast „SCOP 2,9” jest „sprawność roczna 2,90,
+   czyli 1 kWh prądu daje 2,90 kWh ciepła”. Słowo SCOP zostaje tylko
+   w przypisie pod tabelą, dla instalatora.
+
+9. **Motyw jasny wymagał korekty kontrastu.** Wspólny `theme.css` ma
+   `--accent-2: #7ee787`, co na białym tle daje kontrast 1,5:1. W `app.css`
+   nadpisane kolory akcentów dla `prefers-color-scheme: light`
+   (`--accent-2: #1c7a41` itd.). `theme.css` nietknięty, bo korzystają z niego
+   inne projekty.
+
+10. **Biblioteka budynków w `localStorage`, limit 50 wpisów.** Eksport i import
+    JSON obejmuje dane wejściowe i policzony wynik, żeby archiwum było czytelne
+    bez aplikacji.
 
 ---
 
