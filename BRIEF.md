@@ -59,7 +59,10 @@ Policzyć dla konkretnego budynku: jaką pompę dobrać, ile będzie kosztować 
 - [x] Testy logiki w `tests/` z runnerem bez zależności (`node tests/run.js`), wszystkie przechodzą.
       35 testów, 0 błędów. Dodatkowo `node tests/przeglad.js` (30 sprawdzeń w Chrome).
 - [x] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA, jeśli PWA nie dotyczy.
-      Wynik i data pomiaru w komentarzu do Issue #1.
+      Pomiar 11.12.2026, Lighthouse 12.8.2, profil mobilny, wersja online:
+      wydajność 100, dostępność 100, dobre praktyki 100, SEO 100
+      (FCP 1,0 s, LCP 1,0 s, TBT 20 ms, CLS 0). Profil desktopowy: 100/96/100/100
+      przed poprawką podkreślenia linków, po niej 100 w każdej kategorii.
 - [x] Commit po polsku: `projekt: co zmieniono`, jedna zmiana = jeden commit.
 - [x] Issue z etykietą `orchestrator` zamknięte z linkiem do demo i listą tego, co zostało poza zakresem.
 - [x] Trzy przykłady (dom 120 m² z lat 80., dom 150 m² z 2015, mieszkanie 60 m²) policzone ręcznie i zgodne z aplikacją, opisane w `tests/przypadki.md`.
