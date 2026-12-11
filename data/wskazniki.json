@@ -1,0 +1,81 @@
+{
+  "wersja": "1.0",
+  "zaktualizowano": "2026-12-11",
+  "zastrzezenie": "Kalkulacja szacunkowa. Nie zastępuje audytu OZC ani projektu instalacji. Wynik służy do rozmowy z klientem, nie do podpisu umowy.",
+  "metoda": {
+    "zapotrzebowanie": "Moc cieplna budynku liczona wskaźnikowo: P = powierzchnia × q / 1000, gdzie q to jednostkowy wskaźnik strat z tabeli epok (W/m² przy temperaturze projektowej). Współczynnik strat H = P / (20 °C - temperatura projektowa). Roczne zapotrzebowanie na ogrzewanie: Q = 0,024 × H × HDD20, gdzie HDD20 to roczna liczba stopniodni przy bazie 20 °C.",
+    "stopniodni": "HDD20 wyliczone z typowych średnich miesięcznych temperatur dla strefy: suma po miesiącach max(0; 20 °C - Tśr) × liczba dni. Profil miesięczny jest w polu profil_miesieczny i można go podmienić na dane z najbliższej stacji IMGW.",
+    "cwu": "Ciepło na przygotowanie ciepłej wody: 600 kWh na osobę rocznie (około 35 litrów na dobę, podgrzanie do 50 °C) oraz 0,25 kW mocy szczytowej na osobę.",
+    "moc": "Moc wymagana = (moc na ogrzewanie + moc na ciepłą wodę) × margines. Margines 10% dla pomp powietrznych (defrost, spadek wydajności przy mrozie), 0% dla gruntowych. Dobór to najbliższa moc z listy typowych wielkości, nie mniejsza od wymaganej.",
+    "scop": "Sprawność roczna SCOP zależna od źródła dolnego i temperatury zasilania instalacji. Wartości dla 35 °C i 55 °C, pomiędzy nimi interpolacja liniowa. Zakres typowy dla pomp gruntowych i powietrznych klasy A++ według etykiet energetycznych.",
+    "koszty": "Koszt roczny = zużycie ciepła / sprawność źródła × cena jednostki energii. Ceny domyślne są przykładowe i edytowalne; użytkownik powinien wpisać stawki z własnej faktury.",
+    "zwrot": "Prosty okres zwrotu = (koszt inwestycji - dotacja) / roczna oszczędność. Bez dyskontowania, bez inflacji, bez kosztów serwisu.",
+    "co2": "Emisja = energia końcowa × wskaźnik emisji. Wskaźnik dla prądu zmienia się co roku (KOBiZE); wpisz aktualny, jeśli zależy Ci na dokładności."
+  },
+  "zrodla_danych": [
+    "PN-EN 12831: projektowe temperatury zewnętrzne i metoda zapotrzebowania na moc cieplną.",
+    "PN-EN 14825 i etykiety energetyczne pomp ciepła: typowe zakresy SCOP dla klasy A++ (powietrze/woda 35 °C około 4,0-4,5; grunt/woda 35 °C około 4,5-5,0).",
+    "KOBiZE, wskaźniki emisyjności CO2 dla energii elektrycznej (wartość zmieniana corocznie, tu zaokrąglona).",
+    "Wskaźniki emisyjności paliw według IPCC i krajowych bilansów emisji (gaz, węgiel, olej)."
+  ],
+  "epoki": [
+    { "id": "do1966", "label": "do 1966", "od": 1900, "do": 1966, "q": 150, "opis": "Mur masywny bez izolacji, okna pojedyncze, duże straty przez przegrody i wentylację." },
+    { "id": "1967-1982", "label": "1967-1982", "od": 1967, "do": 1982, "q": 125, "opis": "Budownictwo wielkopłytowe i murowane, szczątkowa izolacja stropodachu." },
+    { "id": "1983-1992", "label": "1983-1992", "od": 1983, "do": 1992, "q": 100, "opis": "Pierwsze wymagania izolacyjne, okna zespolone, ocieplone stropy." },
+    { "id": "1993-1997", "label": "1993-1997", "od": 1993, "do": 1997, "q": 85, "opis": "Ściany z warstwą izolacji, okna PVC, wentylacja grawitacyjna." },
+    { "id": "1998-2008", "label": "1998-2008", "od": 1998, "do": 2008, "q": 70, "opis": "Standard zbliżony do WT z 2002 roku, ocieplenie 10-12 cm." },
+    { "id": "2009-2013", "label": "2009-2013", "od": 2009, "do": 2013, "q": 55, "opis": "Budynki energooszczędne, ocieplenie 15 cm, okna trzyszybowe." },
+    { "id": "2014-2020", "label": "2014-2020", "od": 2014, "do": 2020, "q": 45, "opis": "Standard WT 2014/2017, rekuperacja w części budynków." },
+    { "id": "od2021", "label": "od 2021", "od": 2021, "do": 2100, "q": 35, "opis": "Standard WT 2021, budynki niskoenergetyczne, zwykle z wentylacją mechaniczną." }
+  ],
+  "strefy": [
+    { "id": "I", "label": "I - nadmorska", "te": -16, "hdd20": 3741, "region": "Szczecin, Gdańsk, Koszalin",
+      "profil_miesieczny": [1.0, 2.0, 4.5, 9.0, 13.5, 17.0, 19.0, 18.5, 15.0, 10.0, 5.0, 2.0] },
+    { "id": "II", "label": "II - zachodnia", "te": -18, "hdd20": 3996, "region": "Poznań, Wrocław, Zielona Góra",
+      "profil_miesieczny": [-0.5, 0.0, 3.5, 8.5, 13.5, 17.0, 19.0, 18.5, 14.5, 9.5, 4.0, 0.5] },
+    { "id": "III", "label": "III - centralna", "te": -20, "hdd20": 4102, "region": "Warszawa, Łódź, Kraków, Bydgoszcz",
+      "profil_miesieczny": [-2.0, -1.0, 3.0, 8.5, 14.0, 17.5, 19.5, 19.0, 14.5, 9.0, 3.5, -1.0] },
+    { "id": "IV", "label": "IV - wschodnia", "te": -22, "hdd20": 4360, "region": "Lublin, Białystok, Rzeszów",
+      "profil_miesieczny": [-3.0, -2.0, 2.0, 8.0, 13.5, 17.0, 19.0, 18.5, 14.0, 8.5, 2.5, -2.0] },
+    { "id": "V", "label": "V - podgórska i Suwalszczyzna", "te": -24, "hdd20": 4647, "region": "Zakopane, Suwałki, Kłodzko",
+      "profil_miesieczny": [-4.5, -3.5, 1.0, 7.5, 13.0, 16.5, 18.5, 18.0, 13.5, 8.0, 1.5, -3.0] }
+  ],
+  "cwu": {
+    "kwh_na_osobe": 600,
+    "kw_na_osobe": 0.25,
+    "temperatura": 50
+  },
+  "pompa": {
+    "margines": { "powietrze": 1.1, "grunt": 1.0 },
+    "scop": {
+      "powietrze": { "t35": 4.2, "t55": 2.9 },
+      "grunt": { "t35": 4.8, "t55": 3.7 }
+    },
+    "zakres_zasilania": { "min": 25, "max": 65 },
+    "moce_standardowe": [5, 7, 9, 12, 14, 16, 20, 25, 30, 40],
+    "prog_przewymiarowania": 1.5
+  },
+  "instalacje": [
+    { "id": "grzejniki", "label": "Grzejniki", "zasilanie": 55, "opis": "Wymaga wyższej temperatury wody, obniża sprawność pompy." },
+    { "id": "podlogowka", "label": "Ogrzewanie podłogowe", "zasilanie": 35, "opis": "Niska temperatura zasilania, najlepsza sprawność pompy." }
+  ],
+  "energia": {
+    "cena_domyslna": 1.0,
+    "cena_taniej_strefy": 0.55,
+    "udzial_taniej_strefy": 0.6,
+    "co2": 0.7,
+    "uwaga": "Cena prądu domyślnie 1,00 zł/kWh brutto z opłatami stałymi rozliczonymi na kWh. Wpisz stawkę z faktury."
+  },
+  "zrodla": [
+    { "id": "gaz", "label": "Kocioł gazowy", "sprawnosc": 0.92, "cena": 0.32, "co2": 0.202,
+      "jednostka": "zł/kWh gazu", "uwaga": "Cena z opłatami dystrybucyjnymi rozliczonymi na kWh." },
+    { "id": "wegiel", "label": "Kocioł węglowy", "sprawnosc": 0.65, "cena": 0.16, "co2": 0.34,
+      "jednostka": "zł/kWh węgla", "uwaga": "Węgiel około 1 100 zł/t, 7 kWh/kg." },
+    { "id": "olej", "label": "Kocioł olejowy", "sprawnosc": 0.85, "cena": 0.6, "co2": 0.267,
+      "jednostka": "zł/kWh oleju", "uwaga": "Olej około 6 zł/l, 10 kWh/l." },
+    { "id": "pellet", "label": "Kocioł na pellet", "sprawnosc": 0.85, "cena": 0.33, "co2": 0.39,
+      "jednostka": "zł/kWh pelletu", "uwaga": "Pellet około 1 600 zł/t, 4,8 kWh/kg. CO2 liczone jak dla biomasy z transportem." },
+    { "id": "prad", "label": "Grzejniki elektryczne", "sprawnosc": 1.0, "cena": null, "co2": null,
+      "jednostka": "zł/kWh prądu", "uwaga": "Korzysta z tej samej ceny prądu i taryfy co pompa ciepła." }
+  ]
+}
