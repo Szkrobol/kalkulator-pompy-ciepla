@@ -27,3 +27,6 @@ out/
 # dane lokalne
 *.log
 dane-lokalne/
+
+# wyniki przeglądu w przeglądarce (generowane)
+tests/wyniki/
